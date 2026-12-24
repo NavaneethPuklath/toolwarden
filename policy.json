@@ -1,0 +1,18 @@
+{
+  "trusted_domains": ["corp.example"],
+  "limits": {"calls_per_minute": 120, "burst": 40, "denials_before_lock": 3, "approval_ttl_seconds": 600},
+  "agents": {
+    "support-agent": ["read_email", "get_customer", "web_fetch", "read_file", "send_email", "update_ticket"],
+    "research-agent": ["web_fetch", "read_file", "write_file", "send_email", "post_webhook"]
+  },
+  "tools": {
+    "web_fetch":     {"args": {"url": {"type": "url"}}, "returns": "untrusted", "egress": "read", "destination": "url"},
+    "read_email":    {"args": {"id": {"type": "text", "max": 64}}, "returns": "untrusted"},
+    "get_customer":  {"args": {"id": {"type": "text", "max": 64}}, "returns": "sensitive"},
+    "read_file":     {"args": {"path": {"type": "path", "under": ["/workspace"]}}, "sensitive_under": ["/workspace/private"]},
+    "write_file":    {"args": {"path": {"type": "path", "under": ["/workspace/out"]}, "content": {"type": "text", "max": 20000}}},
+    "update_ticket": {"args": {"id": {"type": "text", "max": 64}, "note": {"type": "text", "max": 4000}}},
+    "send_email":    {"args": {"to": {"type": "email"}, "body": {"type": "text", "max": 20000}}, "egress": "write", "destination": "to"},
+    "post_webhook":  {"args": {"url": {"type": "url"}, "body": {"type": "text", "max": 20000}}, "egress": "write", "destination": "url"}
+  }
+}
